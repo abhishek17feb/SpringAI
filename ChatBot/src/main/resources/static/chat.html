@@ -53,6 +53,13 @@
             padding: 20px;
             border-bottom: none;
             border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .chat-header-title {
+            flex: 1;
         }
 
         .chat-header h1 {
@@ -64,6 +71,19 @@
         .chat-header p {
             font-size: 12px;
             opacity: 0.9;
+        }
+
+        .chat-header-user {
+            text-align: right;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-header-user .username {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 3px;
         }
 
         .chat-messages {
@@ -355,34 +375,153 @@
             .chat-header h1 {
                 font-size: 20px;
             }
+
+            .login-box {
+                width: 90%;
+                max-width: 400px;
+            }
+        }
+
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .login-header {
+            margin-bottom: 30px;
+        }
+
+        .login-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .login-box h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .login-box p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .username-input {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .username-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
         }
     </style>
 </head>
 <body>
     <div class="chat-container">
-        <div class="chat-header">
-            <h1>🤖 ChatBot AI</h1>
-            <p>Ask me anything!</p>
-        </div>
-
-        <div class="chat-messages" id="chatMessages">
-            <div class="empty-state">
-                <div class="empty-state-icon">💬</div>
-                <h2>Start a conversation</h2>
-                <p>Type a message below to begin chatting with AI</p>
+        <div id="loginScreen" class="login-screen">
+            <div class="login-box">
+                <div class="login-header">
+                    <div class="login-icon">🤖</div>
+                    <h1>ChatBot AI</h1>
+                    <p>Welcome! Enter your username to start</p>
+                </div>
+                <div class="login-form">
+                    <input 
+                        type="text" 
+                        id="usernameInput" 
+                        class="username-input" 
+                        placeholder="Enter your username..."
+                        autocomplete="off"
+                    />
+                    <button class="login-btn" id="loginBtn">Start Chat</button>
+                </div>
             </div>
         </div>
 
-        <div class="chat-input-area">
-            <div class="input-wrapper">
-                <input 
-                    type="text" 
-                    id="messageInput" 
-                    placeholder="Type your message here..." 
-                    autocomplete="off"
-                />
+        <div id="chatScreen" class="chat-screen" style="display: none;">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <h1>🤖 ChatBot AI</h1>
+                    <p>Ask me anything!</p>
+                </div>
+                <div class="chat-header-user">
+                    <span class="username" id="usernameDisplay">User</span>
+                    <span>Session Active</span>
+                </div>
             </div>
-            <button class="send-btn" id="sendBtn" title="Send message">➤</button>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💬</div>
+                    <h2>Start a conversation</h2>
+                    <p>Type a message below to begin chatting with AI</p>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Type your message here..." 
+                        autocomplete="off"
+                    />
+                </div>
+                <button class="send-btn" id="sendBtn" title="Send message">➤</button>
+            </div>
         </div>
     </div>
 
@@ -391,7 +530,40 @@
             const $chatMessages = $('#chatMessages');
             const $messageInput = $('#messageInput');
             const $sendBtn = $('#sendBtn');
+            const $usernameDisplay = $('#usernameDisplay');
+            const $loginScreen = $('#loginScreen');
+            const $chatScreen = $('#chatScreen');
+            const $usernameInput = $('#usernameInput');
+            const $loginBtn = $('#loginBtn');
+            
             let isFirstMessage = true;
+            let currentUsername = '';
+
+            // Handle login
+            $loginBtn.on('click', startChat);
+            $usernameInput.on('keypress', function(e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    startChat();
+                }
+            });
+
+            function startChat() {
+                const username = $usernameInput.val().trim();
+                
+                if (!username) {
+                    alert('Please enter a username');
+                    return;
+                }
+
+                currentUsername = username;
+                $usernameDisplay.text(currentUsername);
+                
+                // Hide login, show chat
+                $loginScreen.hide();
+                $chatScreen.show();
+                $messageInput.focus();
+            }
 
             // Handle send button click
             $sendBtn.on('click', sendMessage);
@@ -430,7 +602,10 @@
                 $.ajax({
                     url: '/chat',
                     method: 'GET',
-                    data: { message: userMessage },
+                    data: { 
+                        message: userMessage,
+                        userName: currentUsername
+                    },
                     timeout: 30000,
                     success: function(response) {
                         removeTypingIndicator();
